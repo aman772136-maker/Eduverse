@@ -13,7 +13,7 @@ const essayGradingRoutes = require('./routes/essayGradingRoutes');
 const app = express();
 
 app.use(cors({
-  origin: process.env.FRONTEND_URL || '*',
+  origin: true,
   credentials: true
 }));
 app.use(express.json({ limit: '10mb' }));
