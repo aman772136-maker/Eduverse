@@ -13,9 +13,11 @@ export default function App() {
   const [selectedChapterId, setSelectedChapterId] = useState(null);
   const [selectedChapter, setSelectedChapter] = useState(null);
 
+  const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+
   const handleSelectChapter = (id) => {
     setSelectedChapterId(id);
-    fetch(`http://localhost:5000/api/chapters/${id}`)
+    fetch(`${API_BASE}/api/chapters/${id}`)
       .then((r) => r.json())
       .then((d) => setSelectedChapter(d.data))
       .catch(() => {});
