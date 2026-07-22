@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EdTech Student Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50:'#f0f4ff',100:'#dbe4ff',200:'#bac8ff',300:'#91a7ff',400:'#748ffc',500:'#5c7cfa',600:'#4c6ef5',700:'#4263eb',800:'#3b5bdb',900:'#364fc7' },
+            accent: { pink:'#f06595',purple:'#cc5de8',orange:'#ff922b',green:'#51cf66',cyan:'#22b8cf',yellow:'#fcc419' }
+          },
+          animation: { float:'float 6s ease-in-out infinite', glow:'glow 2s ease-in-out infinite alternate' },
+          keyframes: {
+            float: { '0%,100%':{transform:'translateY(0px)'},'50%':{transform:'translateY(-10px)'} },
+            glow: { '0%':{boxShadow:'0 0 5px rgba(92,124,250,0.5)'},'100%':{boxShadow:'0 0 20px rgba(92,124,250,0.8)'} }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+    body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; margin: 0; }
+    .glass { background: rgba(255,255,255,0.75); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.3); }
+    .sidebar { width: 288px; min-height: 100vh; background: rgba(255,255,255,0.7); backdrop-filter: blur(28px); border-right: 1px solid rgba(255,255,255,0.3); display: flex; flex-direction: column; }
+    .chapter-btn { width: 100%; text-align: left; padding: 12px; border-radius: 12px; font-size: 12px; transition: all 0.2s; border: none; cursor: pointer; background: transparent; }
+    .chapter-btn:hover { background: rgba(255,255,255,0.6); }
+    .chapter-btn.active { background: linear-gradient(to right, #6366f1, #a855f7); color: white; box-shadow: 0 10px 25px rgba(99,102,241,0.3); }
+    .tab-btn { display: flex; align-items: center; gap: 6px; padding: 10px 16px; border-radius: 12px; font-size: 12px; font-weight: 600; white-space: nowrap; transition: all 0.2s; border: 1px solid rgba(255,255,255,0.3); cursor: pointer; background: rgba(255,255,255,0.5); color: #6b7280; }
+    .tab-btn:hover { background: rgba(255,255,255,0.8); }
+    .tab-btn.active { color: white; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border-color: transparent; }
+    .card { background: rgba(255,255,255,0.7); backdrop-filter: blur(28px); border: 1px solid rgba(255,255,255,0.3); border-radius: 24px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+    .gradient-btn { background: linear-gradient(to right, #6366f1, #a855f7); color: white; border: none; border-radius: 12px; font-weight: 500; font-size: 14px; padding: 10px 16px; cursor: pointer; transition: all 0.2s; }
+    .gradient-btn:hover { box-shadow: 0 10px 25px rgba(99,102,241,0.3); }
+    .gradient-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .outline-btn { background: transparent; color: #6366f1; border: 2px solid #a5b4fc; border-radius: 12px; font-weight: 500; font-size: 14px; padding: 10px 16px; cursor: pointer; transition: all 0.2s; }
+    .outline-btn:hover { background: #eef2ff; }
+    .input-field { width: 100%; border: 1px solid #e5e7eb; border-radius: 12px; padding: 8px 12px; font-size: 14px; background: rgba(255,255,255,0.5); outline: none; transition: all 0.2s; box-sizing: border-box; }
+    .input-field:focus { box-shadow: 0 0 0 2px #a78bfa; border-color: transparent; }
+    .select-field { width: 100%; border: 1px solid #e5e7eb; border-radius: 12px; padding: 8px 12px; font-size: 12px; background: rgba(255,255,255,0.5); outline: none; }
+    .select-field:focus { box-shadow: 0 0 0 2px #a78bfa; border-color: transparent; }
+    .option-btn { text-align: left; padding: 10px 16px; border-radius: 12px; border: 1px solid #e5e7eb; font-size: 14px; transition: all 0.2s; cursor: pointer; background: white; width: 100%; }
+    .option-btn:hover:not(:disabled) { border-color: #a5b4fc; background: #eef2ff; }
+    .option-btn.selected { border-color: #6366f1; background: #eef2ff; }
+    .option-btn.correct { border-color: #22c55e; background: #f0fdf4; }
+    .option-btn.wrong { border-color: #ef4444; background: #fef2f2; }
+    .modal-overlay { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); padding: 16px; }
+    .modal-content { position: relative; max-width: 800px; width: 100%; background: white; border-radius: 24px; box-shadow: 0 25px 50px rgba(0,0,0,0.25); overflow: hidden; }
+    .visual-card { background: rgba(255,255,255,0.7); backdrop-filter: blur(28px); border-radius: 24px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.05); border: 1px solid rgba(255,255,255,0.3); cursor: pointer; transition: all 0.3s; }
+    .visual-card:hover { transform: translateY(-6px) scale(1.02); box-shadow: 0 25px 50px rgba(0,0,0,0.15); }
+    .visual-card img { width: 100%; height: 224px; object-fit: cover; transition: transform 0.5s; }
+    .visual-card:hover img { transform: scale(1.1); }
+    .visual-card .overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.4), transparent); opacity: 0; transition: opacity 0.3s; display: flex; align-items: flex-end; padding: 12px; }
+    .visual-card:hover .overlay { opacity: 1; }
+    .visual-card .subject-badge { position: absolute; top: 12px; right: 12px; background: rgba(236,72,153,0.9); color: white; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .pdf-card { background: rgba(255,255,255,0.7); backdrop-filter: blur(28px); border: 1px solid rgba(255,255,255,0.3); border-radius: 24px; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+    @keyframes float { 0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)} }
+    .float-anim { animation: float 3s ease-in-out infinite; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 3px; }
+    .fade-in { animation: fadeIn 0.3s ease-out; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)} }
+  </style>
+</head>
+<body>
+  <div id="app" style="display:flex; min-height:100vh; background: linear-gradient(135deg, #e0e7ff 0%, #f5f3ff 50%, #fce7f3 100%);">
+
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside class="sidebar">
+      <!-- Logo -->
+      <div style="padding:20px; border-bottom:1px solid rgba(255,255,255,0.2);">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div style="width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; color:white; font-size:20px; box-shadow:0 10px 25px rgba(99,102,241,0.3); background:linear-gradient(135deg, #6366f1, #9333ea);">📚</div>
+          <div>
+            <h1 style="font-size:18px; font-weight:800; color:#1f2937; margin:0;">EdTech</h1>
+            <p style="font-size:10px; color:#9ca3af; text-transform:uppercase; letter-spacing:0.15em; margin:0;">Learning Hub</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nav Tabs -->
+      <div style="display:flex; gap:4px; padding:12px;">
+        <button class="nav-tab" style="flex:1; text-align:center; font-size:12px; font-weight:600; padding:8px; border-radius:12px; border:none; cursor:pointer; background:linear-gradient(to right, #6366f1, #a855f7); color:white; box-shadow:0 10px 25px rgba(99,102,241,0.3);" onclick="switchView('student')">🎓 Student</button>
+        <button class="nav-tab" style="flex:1; text-align:center; font-size:12px; font-weight:600; padding:8px; border-radius:12px; border:none; cursor:pointer; background:rgba(255,255,255,0.5); color:#6b7280;" onclick="switchView('admin')">⚙️ Admin</button>
+      </div>
+
+      <!-- Student Filters -->
+      <div id="student-filters" style="padding:0 16px 12px; border-bottom:1px solid rgba(255,255,255,0.2);">
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <select id="class-select" class="select-field" onchange="filterChapters()">
+            <option value="9">Class 9</option>
+            <option value="10" selected>Class 10</option>
+            <option value="11">Class 11</option>
+            <option value="12">Class 12</option>
+          </select>
+          <select id="subject-select" class="select-field" onchange="filterChapters()">
+            <option value="English" selected>English</option>
+            <option value="Science">Science</option>
+            <option value="Maths">Maths</option>
+            <option value="Social Science">Social Science</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Chapter List -->
+      <div id="chapter-list" style="flex:1; overflow-y:auto; padding:8px;"></div>
+
+      <!-- Footer -->
+      <div style="padding:16px; border-top:1px solid rgba(255,255,255,0.2);">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div style="width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-size:14px; font-weight:700; box-shadow:0 4px 12px rgba(0,0,0,0.15); background:linear-gradient(135deg, #4ade80, #22d3ee);">A</div>
+          <div>
+            <p style="font-size:12px; font-weight:600; color:#374151; margin:0;">Admin User</p>
+            <p style="font-size:10px; color:#9ca3af; margin:0;">admin@edtech.com</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main style="flex:1; padding:24px; overflow-y:auto;">
+
+      <!-- ===== STUDENT VIEW ===== -->
+      <div id="student-view">
+        <!-- Header -->
+        <div id="chapter-header" class="card fade-in" style="padding:20px; margin-bottom:24px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; color:white; font-size:20px; box-shadow:0 10px 25px rgba(99,102,241,0.3); background:linear-gradient(to right, #6366f1, #a855f7);">📖</div>
+            <div>
+              <h2 id="chapter-title" style="font-size:18px; font-weight:800; color:#1f2937; margin:0;">Select a chapter from the sidebar to begin.</h2>
+              <p id="chapter-subtitle" style="font-size:12px; color:#9ca3af; margin:0;"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div style="display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; margin-bottom:24px;">
+          <button class="tab-btn active" data-tab="videos" onclick="switchTab('videos')" style="background:linear-gradient(to right,#3b82f6,#22d3ee); color:white;">🎬 Videos</button>
+          <button class="tab-btn" data-tab="notes" onclick="switchTab('notes')">📝 Notes</button>
+          <button class="tab-btn" data-tab="pyqs" onclick="switchTab('pyqs')">📄 PYQs</button>
+          <button class="tab-btn" data-tab="visual" onclick="switchTab('visual')">🖼️ Visual Notes</button>
+          <button class="tab-btn" data-tab="quiz" onclick="switchTab('quiz')">🎯 Quiz</button>
+        </div>
+
+        <!-- Tab Contents -->
+        <div id="tab-content-videos" class="tab-content fade-in"></div>
+        <div id="tab-content-notes" class="tab-content" style="display:none;"></div>
+        <div id="tab-content-pyqs" class="tab-content" style="display:none;"></div>
+        <div id="tab-content-visual" class="tab-content" style="display:none;"></div>
+        <div id="tab-content-quiz" class="tab-content" style="display:none;"></div>
+      </div>
+
+      <!-- ===== ADMIN VIEW ===== -->
+      <div id="admin-view" style="display:none;">
+        <!-- Header -->
+        <div class="card fade-in" style="padding:20px; margin-bottom:24px; max-width:672px; margin-left:auto; margin-right:auto;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; color:white; font-size:20px; box-shadow:0 10px 25px rgba(251,146,60,0.3); background:linear-gradient(to right, #fb923c, #ec4899);">⚙️</div>
+            <div>
+              <h1 style="font-size:18px; font-weight:800; color:#1f2937; margin:0;">Admin Panel</h1>
+              <p style="font-size:12px; color:#9ca3af; margin:0;">Create and manage chapters</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form -->
+        <div class="card fade-in" style="padding:24px; max-width:672px; margin-left:auto; margin-right:auto;">
+          <h2 style="font-size:14px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:20px;">Add New Chapter</h2>
+          <form id="admin-form" onsubmit="handleAdminSubmit(event)">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px;">
+              <div>
+                <label style="font-size:12px; font-weight:600; color:#6b7280; display:block; margin-bottom:4px;">Class</label>
+                <input type="text" value="10" class="input-field" required />
+              </div>
+              <div>
+                <label style="font-size:12px; font-weight:600; color:#6b7280; display:block; margin-bottom:4px;">Subject</label>
+                <input type="text" value="English" class="input-field" required />
+              </div>
+              <div>
+                <label style="font-size:12px; font-weight:600; color:#6b7280; display:block; margin-bottom:4px;">Chapter Number</label>
+                <input type="number" class="input-field" required />
+              </div>
+              <div>
+                <label style="font-size:12px; font-weight:600; color:#6b7280; display:block; margin-bottom:4px;">Chapter Name</label>
+                <input type="text" class="input-field" required />
+              </div>
+            </div>
+
+            <!-- Videos -->
+            <div style="margin-bottom:20px;">
+              <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                <p style="font-size:12px; font-weight:700; color:#4b5563; text-transform:uppercase; letter-spacing:0.05em; margin:0;">YouTube Videos (max 4)</p>
+                <button type="button" id="add-video-btn" style="font-size:12px; color:#6366f1; font-weight:600; background:none; border:none; cursor:pointer;">+ Add video</button>
+              </div>
+              <div id="admin-videos" style="display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; gap:8px;">
+                  <input type="text" placeholder="Title" class="input-field" style="width:33%;" />
+                  <input type="url" placeholder="YouTube URL" class="input-field" style="flex:1;" />
+                </div>
+              </div>
+            </div>
+
+            <!-- File Uploads -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px;">
+              <div>
+                <label style="font-size:12px; font-weight:700; color:#4b5563; text-transform:uppercase; letter-spacing:0.05em; display:block; margin-bottom:4px;">Notes PDF</label>
+                <input type="file" accept="application/pdf" style="font-size:12px; color:#6b7280;" />
+              </div>
+              <div>
+                <label style="font-size:12px; font-weight:700; color:#4b5563; text-transform:uppercase; letter-spacing:0.05em; display:block; margin-bottom:4px;">PYQ PDF</label>
+                <input type="file" accept="application/pdf" style="font-size:12px; color:#6b7280;" />
+              </div>
+            </div>
+
+            <div id="admin-message" style="display:none; margin-bottom:16px; padding:8px 16px; border-radius:12px; font-size:14px;"></div>
+
+            <button type="submit" class="gradient-btn" style="width:100%; padding:12px; font-weight:700;">Create Chapter</button>
+          </form>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ===== LIGHTBOX MODAL ===== -->
+  <div id="lightbox" class="modal-overlay" style="display:none;" onclick="closeLightbox()">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <button onclick="closeLightbox()" style="position:absolute; top:16px; right:16px; z-index:10; background:rgba(255,255,255,0.9); border-radius:50%; padding:10px; border:none; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,0.15);" aria-label="Close">
+        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+      <img id="lightbox-img" src="" alt="" style="width:100%; max-height:70vh; object-fit:contain; background:linear-gradient(135deg,#f9fafb,#f3f4f6);" />
+      <div style="padding:24px; border-top:1px solid #f3f4f6;">
+        <h3 id="lightbox-title" style="font-size:18px; font-weight:700; color:#1f2937; margin:0;"></h3>
+        <p id="lightbox-desc" style="font-size:14px; color:#6b7280; margin:4px 0 0;"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== DATA =====
+    const chaptersData = [
+      {
+        _id: '1', chapter_number: 1, chapter_name: 'The Last Lesson', class_name: '10', subject: 'English',
+        videos: [
+          { title: 'The Last Lesson - Summary', youtube_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' },
+          { title: 'Character Analysis', youtube_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' }
+        ],
+        notes_pdf_url: '#', notes_pdf_original_name: 'chapter1-notes.pdf',
+        pyq_pdf_url: '#', pyq_pdf_original_name: 'chapter1-pyq.pdf'
+      },
+      {
+        _id: '2', chapter_number: 2, chapter_name: 'Nelson Mandela: Long Walk to Freedom', class_name: '10', subject: 'English',
+        videos: [
+          { title: 'Nelson Mandela - Introduction', youtube_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' }
+        ],
+        notes_pdf_url: '#', notes_pdf_original_name: 'chapter2-notes.pdf',
+        pyq_pdf_url: null, pyq_pdf_original_name: null
+      },
+      {
+        _id: '3', chapter_number: 3, chapter_name: 'Two Stories about Flying', class_name: '10', subject: 'English',
+        videos: [],
+        notes_pdf_url: '#', notes_pdf_original_name: 'chapter3-notes.pdf',
+        pyq_pdf_url: '#', pyq_pdf_original_name: 'chapter3-pyq.pdf'
+      },
+      {
+        _id: '4', chapter_number: 4, chapter_name: 'From the Diary of Anne Frank', class_name: '10', subject: 'English',
+        videos: [
+          { title: 'Anne Frank Overview', youtube_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' },
+          { title: 'Historical Context', youtube_url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' }
+        ],
+        notes_pdf_url: null, notes_pdf_original_name: null,
+        pyq_pdf_url: '#', pyq_pdf_original_name: 'chapter4-pyq.pdf'
+      },
+      {
+        _id: '5', chapter_number: 5, chapter_name: 'The Hundred Dresses – I', class_name: '10', subject: 'English',
+        videos: [],
+        notes_pdf_url: '#', notes_pdf_original_name: 'chapter5-notes.pdf',
+        pyq_pdf_url: null, pyq_pdf_original_name: null
+      }
+    ];
+
+    const visualNotes = [
+      {
+        image: 'https://via.placeholder.com/600x400/e0e7ff/6366f1?text=The+Last+Lesson',
+        title: 'Chapter 1: The Last Lesson',
+        description: 'A 4-panel comic strip summarizing "The Last Lesson" by Alphonse Daudet, featuring young Franz arriving to a quiet classroom and M. Hamel writing "Vive La France" on the chalkboard.',
+        subject: 'English',
+        alt: 'A 4-panel comic strip summarizing Chapter 1: The Last Lesson'
+      }
+    ];
+
+    const sampleQuestions = [
+      { id: 1, question: 'Who is the author of "The Last Lesson"?', options: ['Alphonse Daudet', 'Mark Twain', 'Charlotte Brontë', 'James Joyce'], correct_option: 'A', explanation: 'Alphonse Daudet was a French novelist, short story writer, and poet.' },
+      { id: 2, question: 'What language was being replaced in the school?', options: ['Latin', 'French', 'German', 'English'], correct_option: 'C', explanation: 'The story is set during the Franco-Prussian War when German replaced French in Alsace.' },
+      { id: 3, question: 'Why was Franz reluctant to go to school that day?', options: ['He was sick', 'He had not prepared for the lesson', 'He wanted to play', 'He was visiting relatives'], correct_option: 'B', explanation: 'Franz had not prepared his lesson on participles and was afraid of being scolded.' },
+      { id: 4, question: 'What did M. Hamel write on the blackboard before leaving?', options: ['Goodbye', 'Vive La France', 'The End', 'Thank You'], correct_option: 'B', explanation: '"Vive La France" (Long Live France!) was his final act of patriotism.' },
+      { id: 5, question: "What was Franz's usual reaction when told to study?", options: ['He was eager', 'He was indifferent', 'He would get angry', 'He would cry'], correct_option: 'B', explanation: 'Franz was generally not very enthusiastic about studying.' }
+    ];
+
+    let currentChapter = chaptersData[0];
+    let activeTab = 'videos';
+    let quizAnswers = {};
+    let quizSubmitted = false;
+    let quizQuestions = [];
+
+    // ===== INIT =====
+    document.addEventListener('DOMContentLoaded', () => {
+      renderChapterList();
+      selectChapter(chaptersData[0]._id);
+      setupAddVideo();
+    });
+
+    // ===== SIDEBAR =====
+    function renderChapterList() {
+      const classVal = document.getElementById('class-select').value;
+      const subjectVal = document.getElementById('subject-select').value;
+      const filtered = chaptersData.filter(ch => ch.class_name === classVal && ch.subject === subjectVal);
+      const container = document.getElementById('chapter-list');
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<p style="font-size:12px; color:#9ca3af; text-align:center; padding:32px;">No chapters found.</p>';
+        return;
+      }
+
+      container.innerHTML = '<div style="display:flex; flex-direction:column; gap:4px;">' + filtered.map(ch => {
+        const isActive = ch._id === currentChapter._id;
+        return '<button class="chapter-btn ' + (isActive ? 'active' : '') + '" onclick="selectChapter(\'' + ch._id + '\')">' +
+          '<span style="display:block; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:2px; ' + (isActive ? 'color:rgba(255,255,255,0.7);' : 'color:#9ca3af;') + '">Chapter ' + ch.chapter_number + '</span>' +
+          '<span style="display:block; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + ch.chapter_name + '</span>' +
+        '</button>';
+      }).join('') + '</div>';
+    }
+
+    function selectChapter(id) {
+      currentChapter = chaptersData.find(ch => ch._id === id);
+      renderChapterList();
+      renderStudentContent();
+    }
+
+    function filterChapters() {
+      renderChapterList();
+      if (currentChapter) {
+        const classVal = document.getElementById('class-select').value;
+        const subjectVal = document.getElementById('subject-select').value;
+        if (currentChapter.class_name !== classVal || currentChapter.subject !== subjectVal) {
+          const filtered = chaptersData.filter(ch => ch.class_name === classVal && ch.subject === subjectVal);
+          if (filtered.length > 0) selectChapter(filtered[0]._id);
+        }
+      }
+    }
+
+    // ===== VIEW SWITCHING =====
+    function switchView(view) {
+      const navTabs = document.querySelectorAll('.nav-tab');
+      if (view === 'student') {
+        document.getElementById('student-view').style.display = 'block';
+        document.getElementById('admin-view').style.display = 'none';
+        document.getElementById('student-filters').style.display = 'block';
+        navTabs[0].style.background = 'linear-gradient(to right, #6366f1, #a855f7)';
+        navTabs[0].style.color = 'white';
+        navTabs[1].style.background = 'rgba(255,255,255,0.5)';
+        navTabs[1].style.color = '#6b7280';
+      } else {
+        document.getElementById('student-view').style.display = 'none';
+        document.getElementById('admin-view').style.display = 'block';
+        document.getElementById('student-filters').style.display = 'none';
+        navTabs[1].style.background = 'linear-gradient(to right, #fb923c, #ec4899)';
+        navTabs[1].style.color = 'white';
+        navTabs[0].style.background = 'rgba(255,255,255,0.5)';
+        navTabs[0].style.color = '#6b7280';
+      }
+    }
+
+    // ===== TABS =====
+    function switchTab(tab) {
+      activeTab = tab;
+      const tabColors = {
+        videos: 'linear-gradient(to right,#3b82f6,#22d3ee)',
+        notes: 'linear-gradient(to right,#a855f7,#ec4899)',
+        pyqs: 'linear-gradient(to right,#fb923c,#facc15)',
+        visual: 'linear-gradient(to right,#ec4899,#fb7185)',
+        quiz: 'linear-gradient(to right,#4ade80,#34d399)'
+      };
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.dataset.tab === tab) {
+          btn.classList.add('active');
+          btn.style.background = tabColors[tab];
+          btn.style.color = 'white';
+        } else {
+          btn.classList.remove('active');
+          btn.style.background = 'rgba(255,255,255,0.5)';
+          btn.style.color = '#6b7280';
+        }
+      });
+
+      document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
+      const content = document.getElementById('tab-content-' + tab);
+      content.style.display = 'block';
+      content.className = 'tab-content fade-in';
+      renderStudentContent();
+    }
+
+    // ===== STUDENT CONTENT =====
+    function renderStudentContent() {
+      if (!currentChapter) return;
+
+      document.getElementById('chapter-title').textContent = 'Chapter ' + currentChapter.chapter_number + ': ' + currentChapter.chapter_name;
+      document.getElementById('chapter-subtitle').textContent = 'Class ' + currentChapter.class_name + ' · ' + currentChapter.subject;
+
+      renderVideos();
+      renderNotes();
+      renderPYQs();
+      renderVisualNotes();
+      renderQuiz();
+    }
+
+    function getYoutubeEmbed(url) {
+      if (!url) return null;
+      try {
+        const parsed = new URL(url);
+        let videoId = null;
+        if (parsed.hostname.includes('youtu.be')) {
+          videoId = parsed.pathname.slice(1);
+        } else if (parsed.hostname.includes('youtube.com')) {
+          if (parsed.pathname.startsWith('/embed/')) {
+            videoId = parsed.pathname.split('/embed/')[1];
+          } else {
+            videoId = parsed.searchParams.get('v');
+          }
+        }
+        return videoId ? 'https://www.youtube.com/embed/' + videoId : null;
+      } catch (e) { return null; }
+    }
+
+    function renderVideos() {
+      const container = document.getElementById('tab-content-videos');
+      if (!currentChapter.videos || currentChapter.videos.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:48px 0;"><p style="font-size:36px; margin-bottom:8px;">🎬</p><p style="font-size:14px; color:#9ca3af;">No videos added for this chapter yet.</p></div>';
+        return;
+      }
+      container.innerHTML = '<div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">' + currentChapter.videos.map(function(v, i) {
+        var embed = getYoutubeEmbed(v.youtube_url);
+        return '<div class="fade-in" style="animation-delay:' + (i * 0.1) + 's;">' +
+          '<p style="font-size:14px; font-weight:600; color:#374151; margin-bottom:8px;">' + v.title + '</p>' +
+          (embed ? '<div class="aspect-video" style="border-radius:16px; overflow:hidden; box-shadow:0 10px 25px rgba(0,0,0,0.1); border:1px solid rgba(255,255,255,0.3);"><iframe style="width:100%; height:100%;" src="' + embed + '" title="' + v.title + '" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>' : '<p style="font-size:12px; color:#ef4444; background:#fef2f2; border-radius:12px; padding:8px 12px;">Invalid YouTube link.</p>') +
+        '</div>';
+      }).join('') + '</div>';
+    }
+
+    function renderPdfTab(label, url, name, icon) {
+      if (!url) {
+        return '<div style="text-align:center; padding:48px 0;"><p style="font-size:36px; margin-bottom:8px;">' + icon + '</p><p style="font-size:14px; color:#9ca3af;">No ' + label.toLowerCase() + ' uploaded for this chapter yet.</p></div>';
+      }
+      return '<div class="pdf-card fade-in">' +
+        '<div style="display:flex; align-items:center; gap:12px;">' +
+          '<div style="width:48px; height:48px; border-radius:12px; display:flex; align-items:center; justify-content:center; color:white; font-size:20px; box-shadow:0 10px 25px rgba(99,102,241,0.3); background:linear-gradient(135deg,#6366f1,#a855f7);">' + icon + '</div>' +
+          '<div><p style="font-size:14px; font-weight:700; color:#1f2937; margin:0;">' + label + '</p><p style="font-size:12px; color:#9ca3af; margin:0;">' + (name || 'document.pdf') + '</p></div>' +
+        '</div>' +
+        '<div style="display:flex; gap:8px;">' +
+          '<a href="' + url + '" target="_blank" class="gradient-btn" style="text-decoration:none; font-size:14px; padding:8px 16px;">View</a>' +
+          '<a href="' + url + '" download class="outline-btn" style="text-decoration:none; font-size:14px; padding:8px 16px;">Download</a>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function renderNotes() {
+      document.getElementById('tab-content-notes').innerHTML = renderPdfTab('Notes', currentChapter.notes_pdf_url, currentChapter.notes_pdf_original_name, '📝');
+    }
+
+    function renderPYQs() {
+      document.getElementById('tab-content-pyqs').innerHTML = renderPdfTab('Previous Year Questions', currentChapter.pyq_pdf_url, currentChapter.pyq_pdf_original_name, '📄');
+    }
+
+    function renderVisualNotes() {
+      var container = document.getElementById('tab-content-visual');
+      container.innerHTML = '<div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(280px, 1fr)); gap:24px;">' + visualNotes.map(function(note) {
+        return '<div class="visual-card" onclick="openLightbox(\'' + note.image + '\',\'' + note.title.replace(/'/g, "\\'") + '\',\'' + note.description.replace(/'/g, "\\'") + '\')">' +
+          '<div style="position:relative; overflow:hidden;">' +
+            '<img src="' + note.image + '" alt="' + note.alt + '" />' +
+            '<div class="overlay"><span style="display:inline-flex; align-items:center; gap:4px; background:rgba(255,255,255,0.9); backdrop-filter:blur(4px); border-radius:9999px; padding:4px 12px; font-size:12px; font-weight:600; color:#374151;">🔍 Click to expand</span></div>' +
+            '<div class="subject-badge">' + note.subject + '</div>' +
+          '</div>' +
+          '<div style="padding:16px;">' +
+            '<h3 style="font-size:14px; font-weight:700; color:#1f2937; margin:0;">' + note.title + '</h3>' +
+            '<p style="font-size:12px; color:#6b7280; margin:4px 0 0; line-height:1.6; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">' + note.description + '</p>' +
+          '</div>' +
+        '</div>';
+      }).join('') + '</div>';
+    }
+
+    function openLightbox(img, title, desc) {
+      document.getElementById('lightbox-img').src = img;
+      document.getElementById('lightbox-title').textContent = title;
+      document.getElementById('lightbox-desc').textContent = desc;
+      document.getElementById('lightbox').style.display = 'flex';
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').style.display = 'none';
+    }
+
+    // ===== QUIZ =====
+    function renderQuiz() {
+      var container = document.getElementById('tab-content-quiz');
+      quizQuestions = [];
+      quizAnswers = {};
+      quizSubmitted = false;
+
+      container.innerHTML =
+        '<div class="card" style="padding:20px; margin-bottom:24px;">' +
+          '<h3 style="font-size:14px; font-weight:700; color:#374151; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:16px;">Generate Quiz</h3>' +
+          '<textarea id="quiz-context" rows="3" class="input-field" style="resize:none; margin-bottom:12px;" placeholder="Describe the curriculum content...">Chapter ' + currentChapter.chapter_number + ': ' + currentChapter.chapter_name + '\nSubject: ' + currentChapter.subject + '\nClass: ' + currentChapter.class_name + '</textarea>' +
+          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">' +
+            '<select id="quiz-difficulty" class="select-field"><option>Beginner</option><option selected>Intermediate</option><option>Advanced</option></select>' +
+            '<select id="quiz-num" class="select-field"><option value="3">3 Questions</option><option value="5" selected>5 Questions</option><option value="7">7 Questions</option><option value="10">10 Questions</option></select>' +
+          '</div>' +
+          '<div style="display:flex; gap:8px;">' +
+            '<button class="gradient-btn" style="flex:1;" onclick="loadSampleQuiz()">Sample Quiz</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="quiz-error" style="display:none; background:#fef2f2; border:1px solid #fecaca; border-radius:16px; padding:12px 16px; font-size:14px; color:#b91c1c; margin-bottom:16px;"></div>' +
+        '<div id="quiz-score" style="display:none;"></div>' +
+        '<div id="quiz-questions"></div>';
+    }
+
+    function loadSampleQuiz() {
+      quizQuestions = sampleQuestions;
+      quizAnswers = {};
+      quizSubmitted = false;
+      document.getElementById('quiz-error').style.display = 'none';
+      document.getElementById('quiz-score').style.display = 'none';
+      renderQuizQuestions();
+    }
+
+    function renderQuizQuestions() {
+      var labels = ['A', 'B', 'C', 'D'];
+      var container = document.getElementById('quiz-questions');
+      container.innerHTML = quizQuestions.map(function(q, qi) {
+        return '<div class="card fade-in" style="padding:20px; margin-bottom:16px; animation-delay:' + (qi * 0.1) + 's;">' +
+          '<p style="font-size:14px; font-weight:600; color:#1f2937; margin-bottom:12px;"><span style="color:#6366f1; margin-right:4px;">Q' + q.id + '.</span>' + q.question + '</p>' +
+          '<div style="display:flex; flex-direction:column; gap:8px;">' +
+            q.options.map(function(opt, oi) {
+              var label = labels[oi];
+              var cls = 'option-btn';
+              if (quizSubmitted) {
+                if (q.correct_option === label) cls += ' correct';
+                else if (quizAnswers[q.id] === label && quizAnswers[q.id] !== q.correct_option) cls += ' wrong';
+              } else if (quizAnswers[q.id] === label) {
+                cls += ' selected';
+              }
+              return '<button class="' + cls + '" onclick="selectQuizAnswer(' + q.id + ',\'' + label + '\')" ' + (quizSubmitted ? 'disabled' : '') + '>' +
+                '<span style="font-weight:500; margin-right:8px;">' + label + '.</span>' + opt +
+                (quizSubmitted && q.correct_option === label ? '<span style="margin-left:8px; color:#16a34a; font-weight:700;">✓</span>' : '') +
+                (quizSubmitted && quizAnswers[q.id] === label && quizAnswers[q.id] !== q.correct_option ? '<span style="margin-left:8px; color:#dc2626; font-weight:700;">✗</span>' : '') +
+              '</button>';
+            }).join('') +
+          '</div>' +
+          (quizSubmitted && q.explanation ? '<div style="background:#eff6ff; border:1px solid #bfdbfe; border-radius:12px; padding:12px 16px; font-size:12px; color:#1e40af; margin-top:12px;"><span style="font-weight:600;">Explanation:</span> ' + q.explanation + '</div>' : '') +
+        '</div>';
+      }).join('') +
+      (!quizSubmitted ?
+        '<button class="gradient-btn" style="width:100%; padding:10px; font-weight:600; background:linear-gradient(to right,#4ade80,#10b981); box-shadow:0 10px 25px rgba(74,222,128,0.3);" onclick="submitQuiz()" ' + (Object.keys(quizAnswers).length < quizQuestions.length ? 'disabled' : '') + '>' +
+          'Check Answers (' + Object.keys(quizAnswers).length + '/' + quizQuestions.length + ')' +
+        '</button>'
+      : '');
+    }
+
+    function selectQuizAnswer(qId, label) {
+      if (quizSubmitted) return;
+      quizAnswers[qId] = label;
+      renderQuizQuestions();
+    }
+
+    function submitQuiz() {
+      if (Object.keys(quizAnswers).length < quizQuestions.length) return;
+      quizSubmitted = true;
+      var score = quizQuestions.filter(function(q) { return quizAnswers[q.id] === q.correct_option; }).length;
+      var total = quizQuestions.length;
+      var scoreEl = document.getElementById('quiz-score');
+      var bgColor = score === total ? 'linear-gradient(to right,#4ade80,#34d399)' : score >= total / 2 ? 'linear-gradient(to right,#facc15,#fb923c)' : 'linear-gradient(to right,#ef4444,#ec4895)';
+      scoreEl.style.display = 'block';
+      scoreEl.innerHTML = '<div class="fade-in" style="background:' + bgColor + '; border-radius:16px; padding:16px 20px; text-align:center; margin-bottom:16px; color:white; box-shadow:0 10px 25px rgba(0,0,0,0.15);">' +
+        '<p style="font-size:24px; font-weight:800; margin:0;">' + score + ' / ' + total + '</p>' +
+        '<p style="font-size:14px; margin:4px 0 0; opacity:0.9;">' + (score === total ? 'Perfect!' : score >= total / 2 ? 'Good effort!' : 'Keep practicing!') + '</p>' +
+        '<button onclick="renderQuiz()" style="margin-top:8px; font-size:14px; font-weight:600; text-decoration:underline; background:none; border:none; color:white; cursor:pointer;">Generate Another</button>' +
+      '</div>';
+      renderQuizQuestions();
+    }
+
+    // ===== ADMIN =====
+    function setupAddVideo() {
+      document.getElementById('add-video-btn').addEventListener('click', function() {
+        var container = document.getElementById('admin-videos');
+        if (container.children.length >= 4) return;
+        var row = document.createElement('div');
+        row.style.display = 'flex';
+        row.style.gap = '8px';
+        row.innerHTML =
+          '<input type="text" placeholder="Title" class="input-field" style="width:33%;" />' +
+          '<input type="url" placeholder="YouTube URL" class="input-field" style="flex:1;" />' +
+          '<button type="button" style="color:#f87171; cursor:pointer; font-size:14px; padding:0 8px; background:none; border:none;" onclick="this.parentElement.remove()">✕</button>';
+        container.appendChild(row);
+      });
+    }
+
+    function handleAdminSubmit(e) {
+      e.preventDefault();
+      var msgEl = document.getElementById('admin-message');
+      msgEl.style.display = 'block';
+      msgEl.style.background = '#f0fdf4';
+      msgEl.style.color = '#15803d';
+      msgEl.style.border = '1px solid #bbf7d0';
+      msgEl.textContent = 'Chapter created successfully!';
+      e.target.reset();
+    }
+  </script>
+</body>
+</html>

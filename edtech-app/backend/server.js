@@ -1,0 +1,54 @@
+require('dotenv').config();
+const express = require('express');
+const mongoose = require('mongoose');
+const cors = require('cors');
+const path = require('path');
+const multer = require('multer');
+
+const chapterRoutes = require('./routes/chapterRoutes');
+const quizRoutes = require('./routes/quizRoutes');
+const adaptiveRoutes = require('./routes/adaptiveRoutes');
+const essayGradingRoutes = require('./routes/essayGradingRoutes');
+
+const app = express();
+
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Serve uploaded PDFs statically so the frontend can view/download them directly
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// API routes
+app.use('/api/chapters', chapterRoutes);
+app.use('/api/quizzes', quizRoutes);
+app.use('/api/adaptive', adaptiveRoutes);
+app.use('/api/essay-grading', essayGradingRoutes);
+
+app.get('/', (req, res) => {
+  res.send('EdTech API is running.');
+});
+
+// Multer-specific error handler (file too large, wrong field, wrong type)
+app.use((err, req, res, next) => {
+  if (err instanceof multer.MulterError) {
+    return res.status(400).json({ success: false, message: `Upload error: ${err.message}` });
+  }
+  if (err) {
+    return res.status(400).json({ success: false, message: err.message });
+  }
+  next();
+});
+
+const PORT = process.env.PORT || 5000;
+const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017/edtech_app';
+
+mongoose.connect(MONGO_URI)
+  .then(() => {
+    console.log('MongoDB connected');
+    app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+  })
+  .catch((err) => {
+    console.error('MongoDB connection error:', err);
+    process.exit(1);
+  });
